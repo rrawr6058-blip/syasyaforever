@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bunga — Sebuah Perjalanan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   BUNGA — A Relationship Told Through a Lily
+   ============================================================ */
+
+:root{
+  --ink: #0a0e14;
+  --cream: #f7f1e6;
+  --gold: #e8a87c;
+  --line: rgba(247,241,230,0.18);
+  --vh: 100vh;
+  --easing: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{
+  scroll-behavior: auto;
+}
+
+body{
+  background:#05070a;
+  color:var(--cream);
+  font-family:'Inter', sans-serif;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* ---------- Loader ---------- */
+#loader{
+  position:fixed; inset:0; z-index:999;
+  background:#05070a;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:18px;
+  transition:opacity 1.1s var(--easing), visibility 1.1s;
+}
+#loader.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+.loader-mark{ animation:loaderBreathe 2.6s ease-in-out infinite; }
+@keyframes loaderBreathe{
+  0%,100%{ transform:scale(1); opacity:0.55; }
+  50%{ transform:scale(1.08); opacity:1; }
+}
+.loader-text{
+  font-family:'Cormorant Garamond', serif;
+  font-style:italic;
+  font-weight:300;
+  font-size:14px;
+  letter-spacing:0.08em;
+  color:#c9bfa6;
+}
+
+/* ---------- Sound toggle ---------- */
+#soundToggle{
+  position:fixed; top:26px; right:26px; z-index:60;
+  width:42px; height:42px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:rgba(10,14,20,0.35);
+  backdrop-filter:blur(6px);
+  color:var(--cream);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  transition:border-color 0.4s, background 0.4s, opacity 1s var(--easing);
+  opacity:0;
+}
+#soundToggle.visible{ opacity:0.85; }
+#soundToggle:hover{ border-color:rgba(247,241,230,0.5); background:rgba(10,14,20,0.55); opacity:1; }
+#soundToggle svg{ width:18px; height:18px; }
+
+/* ---------- Progress rail ---------- */
+#progressRail{
+  position:fixed; top:0; left:0; width:100%; height:2px;
+  background:rgba(255,255,255,0.06);
+  z-index:60;
+}
+#progressFill{
+  height:100%; width:0%;
+  background:linear-gradient(90deg, #c9bfa6, var(--gold));
+  transition:width 0.05s linear;
+}
+
+/* ---------- Chapter dots ---------- */
+#chapterDots{
+  position:fixed; right:28px; top:50%; transform:translateY(-50%);
+  z-index:60;
+  display:flex; flex-direction:column; gap:20px;
+  opacity:0; transition:opacity 1s var(--easing);
+}
+#chapterDots.visible{ opacity:1; }
+#chapterDots button{
+  background:none; border:none; cursor:pointer;
+  display:flex; align-items:center; gap:10px;
+  padding:4px 0;
+  justify-content:flex-end;
+}
+#chapterDots span{
+  width:6px; height:6px; border-radius:50%;
+  background:rgba(247,241,230,0.35);
+  display:block;
+  transition:background 0.4s, transform 0.4s, box-shadow 0.4s;
+}
+#chapterDots i{
+  font-family:'Cormorant Garamond', serif; font-style:italic;
+  font-size:12px; color:rgba(247,241,230,0.55);
+  white-space:nowrap;
+  opacity:0; transform:translateX(6px);
+  transition:opacity 0.3s, transform 0.3s;
+}
+#chapterDots button:hover i{ opacity:1; transform:translateX(0); }
+#chapterDots button.active span{
+  background:var(--gold);
+  transform:scale(1.6);
+  box-shadow:0 0 10px 2px rgba(232,168,124,0.6);
+}
+#chapterDots button.active i{ opacity:0.9; color:var(--gold); }
+
+@media (max-width: 760px){
+  #chapterDots{ display:none; }
+}
+
+/* ============================================================
+   STAGE — fixed cinematic background + flower, behind scroll text
+   ============================================================ */
+#stage{
+  position:fixed; inset:0;
+  width:100%; height:100vh;
+  overflow:hidden;
+  z-index:1;
+}
+
+#skyGradient{
+  position:absolute; inset:0;
+  background:linear-gradient(180deg, #1c2430 0%, #0a0e14 100%);
+  transition:background 2.4s var(--easing);
+  will-change:background;
+}
+
+#atmoCanvas{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  display:block;
+}
+
+#flowerWrap{
+  position:absolute;
+  left:50%; top:42%;
+  width:min(46vw, 540px);
+  height:min(64vh, 760px);
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+@media (max-width: 760px){
+  #flowerWrap{ width:min(78vw, 540px); height:min(54vh, 760px); top:36%; }
+}
+
+#flowerSVG{
+  width:100%; height:100%;
+  display:block;
+  overflow:visible;
+}
+
+#butterflyLayer{
+  position:absolute; inset:-20% -10%;
+  pointer-events:none;
+}
+.butterfly{
+  position:absolute;
+  width:26px; height:20px;
+  opacity:0;
+  transition:opacity 1.2s ease;
+}
+.butterfly svg{ width:100%; height:100%; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.25)); }
+
+#vignette{
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0,0,0,0.55) 100%);
+  pointer-events:none;
+  z-index:5;
+}
+
+#grain{
+  position:absolute; inset:0;
+  pointer-events:none;
+  z-index:6;
+  opacity:0.05;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   NARRATIVE — scrollable transparent layer above stage
+   ============================================================ */
+#narrative{
+  position:relative;
+  z-index:10;
+}
+
+.chapter{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding:0 8vw 12vh;
+}
+
+.chapter-inner{
+  max-width:640px;
+  text-align:center;
+  opacity:0;
+  transform:translateY(28px);
+  transition:opacity 1.2s var(--easing), transform 1.2s var(--easing);
+}
+.chapter-inner.in-view{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.eyebrow{
+  font-family:'Inter', sans-serif;
+  font-size:11px;
+  letter-spacing:0.32em;
+  text-transform:uppercase;
+  color:rgba(247,241,230,0.55);
+  margin-bottom:14px;
+}
+
+.chapter-title{
+  font-family:'Cormorant Garamond', serif;
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 5rem);
+  line-height:1;
+  color:var(--cream);
+  margin-bottom:22px;
+  text-shadow:0 2px 30px rgba(0,0,0,0.4);
+}
+
+.chapter-text{
+  font-family:'Cormorant Garamond', serif;
+  font-style:italic;
+  font-weight:300;
+  font-size:clamp(1.05rem, 2.1vw, 1.45rem);
+  line-height:1.65;
+  color:rgba(247,241,230,0.88);
+  text-shadow:0 2px 20px rgba(0,0,0,0.5);
+}
+
+.chapter-credit{
+  margin-top:28px;
+  font-size:0.95rem;
+  color:rgba(247,241,230,0.55);
+}
+
+.scrollhint{
+  position:absolute;
+  bottom:6vh; left:50%;
+  transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  font-family:'Inter', sans-serif;
+  font-size:10px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:rgba(247,241,230,0.45);
+  animation:hintFade 4s ease-in-out infinite;
+}
+.scrollhint span{
+  width:1px; height:34px;
+  background:linear-gradient(180deg, rgba(247,241,230,0.7), transparent);
+  position:relative;
+  overflow:hidden;
+}
+.scrollhint span::after{
+  content:'';
+  position:absolute; top:-100%; left:0; width:100%; height:100%;
+  background:linear-gradient(180deg, transparent, var(--gold));
+  animation:hintDrop 2.2s ease-in-out infinite;
+}
+@keyframes hintDrop{
+  0%{ top:-100%; }
+  100%{ top:100%; }
+}
+@keyframes hintFade{
+  0%,100%{ opacity:0.45; }
+  50%{ opacity:0.9; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 760px){
+  .chapter{ padding:0 7vw 9vh; align-items:flex-end; }
+  .chapter-inner{ max-width:92vw; }
+}
+
+@media (max-height: 560px){
+  .chapter{ align-items:center; padding-bottom:4vh; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  .chapter-inner, .loader-mark, .scrollhint{
+    transition:none !important;
+    animation:none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Loading veil -->
+<div id="loader">
+  <div class="loader-mark">
+    <svg width="40" height="56" viewBox="0 0 40 56" fill="none">
+      <path d="M20 54C20 54 4 40 4 24C4 12 11 4 20 4C29 4 36 12 36 24C36 40 20 54 20 54Z" stroke="#e8e2d3" stroke-width="1" opacity="0.6"/>
+    </svg>
+  </div>
+  <div class="loader-text">memuat kenangan&hellip;</div>
+</div>
+
+<!-- Ambient audio toggle -->
+<button id="soundToggle" aria-label="Aktifkan suara">
+  <svg viewBox="0 0 24 24" id="soundIconOff"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="1.5"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="1.5"/></svg>
+  <svg viewBox="0 0 24 24" id="soundIconOn" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.6"/></svg>
+</button>
+
+<!-- Progress thread -->
+<div id="progressRail"><div id="progressFill"></div></div>
+
+<!-- Chapter index -->
+<nav id="chapterDots">
+  <button data-go="0"><span></span><i>Awal</i></button>
+  <button data-go="1"><span></span><i>Hujan Pertama</i></button>
+  <button data-go="2"><span></span><i>Tumbuh</i></button>
+  <button data-go="3"><span></span><i>Layu</i></button>
+  <button data-go="4"><span></span><i>Hujan Kedua</i></button>
+  <button data-go="5"><span></span><i>Mekar</i></button>
+</nav>
+
+<!-- Persistent atmosphere & flower canvas (fixed, full-bleed) -->
+<div id="stage">
+  <div id="skyGradient"></div>
+  <canvas id="atmoCanvas"></canvas>
+
+  <div id="flowerWrap">
+    <svg id="flowerSVG" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="petalGradOuter" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fffdf8"/>
+          <stop offset="55%" stop-color="#f7f1e6"/>
+          <stop offset="100%" stop-color="#e9dcc3"/>
+        </linearGradient>
+        <linearGradient id="petalGradInner" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fffefb"/>
+          <stop offset="100%" stop-color="#f1e7d4"/>
+        </linearGradient>
+        <linearGradient id="budGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f4efe1"/>
+          <stop offset="100%" stop-color="#d9d0b4"/>
+        </linearGradient>
+        <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#39572f"/>
+          <stop offset="50%" stop-color="#5d7e4a"/>
+          <stop offset="100%" stop-color="#33502b"/>
+        </linearGradient>
+        <radialGradient id="throatGlow" cx="50%" cy="70%" r="60%">
+          <stop offset="0%" stop-color="#f7c873" stop-opacity="0.95"/>
+          <stop offset="55%" stop-color="#e0a85a" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#e0a85a" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="softBlur" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3"/>
+        </filter>
+        <filter id="dropShadowSoft" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.25"/>
+        </filter>
+        <filter id="grainTexture">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="noise" seed="7"/>
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.04 0"/>
+          <feComposite operator="over" in2="SourceGraphic"/>
+        </filter>
+      </defs>
+
+      <!-- back foliage (other stems, depth) -->
+      <g id="bgFoliage"></g>
+
+      <!-- ground / soil line -->
+      <g id="groundGroup"></g>
+
+      <!-- main stem + leaves -->
+      <g id="stemGroup" filter="url(#dropShadowSoft)"></g>
+
+      <!-- sepals / calyx wrapping bud base -->
+      <g id="sepalGroup"></g>
+
+      <!-- petals (6 lily tepals), built dynamically -->
+      <g id="petalGroup"></g>
+
+      <!-- stamens / pistil revealed on bloom -->
+      <g id="stamenGroup" opacity="0"></g>
+
+      <!-- wilted fallen petals on ground -->
+      <g id="fallenPetals"></g>
+
+      <!-- droplets layer on top of flower -->
+      <g id="dropletGroup"></g>
+
+      <!-- light bloom / glow overlays -->
+      <g id="glowGroup"></g>
+    </svg>
+
+    <!-- butterflies (DOM, for independent flight motion) -->
+    <div id="butterflyLayer"></div>
+  </div>
+
+  <div id="vignette"></div>
+  <div id="grain"></div>
+</div>
+
+<!-- Scrollable narrative content -->
+<main id="narrative">
+
+  <section class="chapter" id="ch0" data-chapter="0">
+    <div class="chapter-inner">
+      <p class="eyebrow">Bab Satu</p>
+      <h1 class="chapter-title">Kuncup</h1>
+      <p class="chapter-text">Aku inget kita masih PDKT-an,<br>caper-caperan, kejar sana sini.</p>
+    </div>
+    <div class="scrollhint"><span></span>gulir untuk melanjutkan</div>
+  </section>
+
+  <section class="chapter" id="ch1" data-chapter="1">
+    <div class="chapter-inner">
+      <p class="eyebrow">Bab Dua</p>
+      <h1 class="chapter-title">Hujan Pertama</h1>
+      <p class="chapter-text">Pelan-pelan kita mulai saling kenal,<br>satu cerita, satu tetes hujan dalam satu waktu.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch2" data-chapter="2">
+    <div class="chapter-inner">
+      <p class="eyebrow">Bab Tiga</p>
+      <h1 class="chapter-title">Tumbuh</h1>
+      <p class="chapter-text">Dan tanpa terasa, kita jadi semakin kuat&mdash;<br>tumbuh berdua, ke arah yang sama.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch3" data-chapter="3">
+    <div class="chapter-inner">
+      <p class="eyebrow">Bab Empat</p>
+      <h1 class="chapter-title">Layu</h1>
+      <p class="chapter-text">Ada masa kita hampir kehilangan arah,<br>diam-diam berat, walau tak banyak kita ucapkan.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch4" data-chapter="4">
+    <div class="chapter-inner">
+      <p class="eyebrow">Bab Lima</p>
+      <h1 class="chapter-title">Hujan Kedua</h1>
+      <p class="chapter-text">Tapi kita nggak nyerah satu sama lain&mdash;<br>kita coba lagi, pelan, tapi sungguh-sungguh.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch5" data-chapter="5">
+    <div class="chapter-inner">
+      <p class="eyebrow">Bab Enam</p>
+      <h1 class="chapter-title">Mekar</h1>
+      <p class="chapter-text">Dan di sinilah kita sekarang,<br>mekar, setelah semua yang sudah kita lewati.</p>
+      <p class="chapter-credit">— untuk kita, dan semua musim yang kita lalui bersama.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+   BUNGA — scroll-driven lily life-cycle engine
+   ============================================================ */
+
+(() => {
+"use strict";
+
+const NS = "http://www.w3.org/2000/svg";
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp  = (a,b,t) => a + (b-a)*t;
+const smooth = t => t*t*(3-2*t); // smoothstep
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ------------------------------------------------------------
+   SCROLL PROGRESS ENGINE
+   6 chapters → continuous progress 0..6 (chapter index + local t)
+------------------------------------------------------------- */
+const chapters = Array.from(document.querySelectorAll('.chapter'));
+let scrollProgress = 0;       // 0..6 smoothed
+let targetProgress = 0;       // raw from scroll position
+let activeChapter = 0;
+
+function computeTargetProgress(){
+  const docTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const totalT = clamp(docTop / docHeight, 0, 1);
+  targetProgress = totalT * (chapters.length - 1 + 1); // map to 0..6 range loosely
+  // More precise: find which chapter section we're inside
+  let found = 0, localT = 0;
+  for(let i=0;i<chapters.length;i++){
+    const rect = chapters[i].getBoundingClientRect();
+    const top = rect.top + window.scrollY;
+    const h = rect.height;
+    if(docTop + window.innerHeight*0.5 >= top){
+      found = i;
+      localT = clamp((docTop + window.innerHeight*0.5 - top) / h, 0, 1);
+    }
+  }
+  targetProgress = found + localT;
+  activeChapter = found;
+}
+
+window.addEventListener('scroll', computeTargetProgress, {passive:true});
+window.addEventListener('resize', computeTargetProgress);
+
+/* ------------------------------------------------------------
+   SVG HELPERS
+------------------------------------------------------------- */
+function el(tag, attrs={}, parent=null){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+
+const svgRoot = document.getElementById('flowerSVG');
+const gStem    = document.getElementById('stemGroup');
+const gSepal   = document.getElementById('sepalGroup');
+const gPetal   = document.getElementById('petalGroup');
+const gStamen  = document.getElementById('stamenGroup');
+const gFallen  = document.getElementById('fallenPetals');
+const gDroplet = document.getElementById('dropletGroup');
+const gGlow    = document.getElementById('glowGroup');
+const gBgFol   = document.getElementById('bgFoliage');
+const gGround  = document.getElementById('groundGroup');
+
+/* ------------------------------------------------------------
+   STEM + LEAVES
+   Built once; leaf scale/droop and stem curve animate per stage.
+------------------------------------------------------------- */
+const STEM_BASE_X = 300;
+const STEM_TOP_Y  = 300;
+const STEM_BOT_Y  = 760;
+
+const stemPath = el('path', {
+  fill:'none', stroke:'url(#stemGrad)', 'stroke-width':10, 'stroke-linecap':'round'
+}, gStem);
+
+// leaves: array of {y, len, side, droop, element, bladePath}
+const leafDefs = [
+  { y:480, len:120, side:-1, baseDroop:8 },
+  { y:555, len:140, side:1,  baseDroop:6 },
+  { y:635, len:110, side:-1, baseDroop:10 },
+];
+const leaves = leafDefs.map(def => {
+  const g = el('g', {}, gStem);
+  const path = el('path', { fill:'url(#stemGrad)', opacity:0.92 }, g);
+  const vein = el('path', { fill:'none', stroke:'rgba(255,255,255,0.12)', 'stroke-width':1.2 }, g);
+  return { ...def, g, path, vein };
+});
+
+// background secondary stems for depth (out of focus)
+for(let i=0;i<4;i++){
+  const x = 120 + i*130 + (i%2===0?-20:30);
+  const h = 220 + (i%3)*50;
+  const sway = (i%2===0?1:-1);
+  const p = el('path', {
+    d:`M ${x} ${STEM_BOT_Y+20} C ${x+sway*20} ${STEM_BOT_Y-h*0.5} ${x+sway*10} ${STEM_BOT_Y-h*0.8} ${x+sway*5} ${STEM_BOT_Y-h}`,
+    fill:'none', stroke:'#2b3d24', 'stroke-width':5+i, opacity:0.35, 'stroke-linecap':'round'
+  }, gBgFol);
+  leaves.push({ bg:true, el:p, x, sway, phase:i*1.3 });
+}
+
+// ground line
+el('ellipse', { cx:300, cy:760, rx:120, ry:8, fill:'#0c1209', opacity:0.3 }, gGround);
+
+/* ------------------------------------------------------------
+   PETAL GEOMETRY — true bud→bloom morph via path interpolation
+   6 tepals (3 outer + 3 inner) arranged radially, each defined
+   by a control-point "shape" that we interpolate between four
+   keyframes: BUD, GROWING(half), WILT(droop+brown), BLOOM(open).
+------------------------------------------------------------- */
+
+const CENTER = { x:300, y:430 };
+const PETAL_COUNT = 6;
+
+// Each petal keyframe: tip distance from center, width, curl(curve outward),
+// rotation around center (closed=upright/overlapping, open=spread),
+// droop (negative tip pulls down for wilt).
+function petalKeyframe({reach, width, curl, angle, droop, baseLift}){
+  return {reach, width, curl, angle, droop, baseLift};
+}
+
+// angle 0 = pointing straight up (north); spread happens by increasing |angle from vertical axis groups|
+const petalAngles = [0, 60, 120, 180, 240, 300]; // around the stem when open
+// when closed (bud), all petals collapse toward angle ~0 distribution but tightly wound
+const petalSets = petalAngles.map((a,i) => {
+  const outer = i % 2 === 0; // alternate outer/inner tepals like real lilies
+  return {
+    index:i,
+    outer,
+    angleOpen: a,
+    angleClosedOffset: outer ? (a>180? -8:8) : 0, // inner petals start more hidden
+  };
+});
+
+function buildPetalPath(reach, width, curl, droop){
+  // Petal drawn pointing "up" from origin (0,0), then rotated/translated by caller.
+  // A lily tepal: narrow at base, widening then tapering to a recurved pointed tip.
+  const w = width;
+  const r = reach;
+  const c = curl; // how much the tip curls/recurves outward (lily signature)
+  const d = droop; // additional downward sag for wilting (added in y, world space handled by caller)
+
+  const baseW = w*0.18;
+  const midW  = w*0.5;
+
+  // control points (local space, tip at -r along Y since SVG y-down, "up" = negative y)
+  return `M 0,0
+    C ${-baseW*0.6},${-r*0.10} ${-midW},${-r*0.30} ${-midW*0.78},${-r*0.55}
+    C ${-midW*0.55+c*0.25},${-r*0.78} ${-w*0.08-c*0.4},${-r*0.94-c*0.3} 0,${-r-c*0.5}
+    C ${w*0.08+c*0.4},${-r*0.94-c*0.3} ${midW*0.55-c*0.25},${-r*0.78} ${midW*0.78},${-r*0.55}
+    C ${midW},${-r*0.30} ${baseW*0.6},${-r*0.10} 0,0
+    Z`;
+}
+
+// mid-rib (vein) for realism
+function buildRibPath(reach, curl){
+  return `M 0,0 C ${-2},${-reach*0.4} ${2+curl*0.1},${-reach*0.75} 0,${-reach-curl*0.5}`;
+}
+
+const petalNodes = petalSets.map(p => {
+  const g = el('g', {}, gPetal);
+  const shadow = el('path', { fill:'#000', opacity:0.10, filter:'url(#softBlur)' }, g);
+  const body = el('path', {
+    fill: p.outer ? 'url(#petalGradOuter)' : 'url(#petalGradInner)',
+    stroke:'rgba(190,170,130,0.25)', 'stroke-width':0.6
+  }, g);
+  const blush = el('path', { fill:'#e8a87c', opacity:0, style:'mix-blend-mode:multiply' }, g);
+  const rib = el('path', { fill:'none', stroke:'rgba(180,160,120,0.35)', 'stroke-width':1 }, g);
+  const speckGroup = el('g', { opacity:0 }, g);
+  // freckles typical of lilies near throat
+  for(let s=0;s<5;s++){
+    el('circle', {
+      cx:(Math.random()-0.5)*18, cy:-40-Math.random()*60, r:1.1+Math.random()*1.3,
+      fill:'#9c5a2e'
+    }, speckGroup);
+  }
+  return { ...p, g, body, shadow, blush, rib, speckGroup, wiltSeed:Math.random() };
+});
+
+// stamens (revealed on bloom)
+const stamenCount = 6;
+const stamenNodes = [];
+for(let i=0;i<stamenCount;i++){
+  const g = el('g', {}, gStamen);
+  const filament = el('path', { stroke:'#e9dcc0', 'stroke-width':2.4, fill:'none', 'stroke-linecap':'round' }, g);
+  const anther = el('ellipse', { rx:9, ry:4, fill:'#9c4a2e' }, g);
+  stamenNodes.push({ g, filament, anther, angle:(i/stamenCount)*Math.PI*2 });
+}
+const pistil = el('path', { stroke:'#f1e6c8', 'stroke-width':3, fill:'none', 'stroke-linecap':'round' }, gStamen);
+
+/* ------------------------------------------------------------
+   SEPALS (calyx) — the green wrap visible mostly when bud is closed
+------------------------------------------------------------- */
+const sepalNodes = [];
+for(let i=0;i<3;i++){
+  const g = el('g', {}, gSepal);
+  const p = el('path', { fill:'#46613a' }, g);
+  sepalNodes.push({ g, p, angle:i*120+60 });
+}
+
+/* ------------------------------------------------------------
+   STAGE DEFINITIONS (keyframes at chapter boundaries 0..5)
+   We'll interpolate smoothly between these as scrollProgress moves.
+------------------------------------------------------------- */
+const STAGES = [
+  // 0 BUD — tightly closed, small, upright
+  { petalReach:60, petalWidth:34, petalCurl:0, openAmt:0.02, droopAmt:0, stemBend:2, stemHeight:1.0,
+    leafDroop:0, leafScale:0.85, sepalCover:1, stamenReveal:0, colorTemp:0, hue:'night', wiltAmt:0, growth:0.55 },
+  // 1 RAIN 1 — still closed/wet, slightly swelling
+  { petalReach:66, petalWidth:36, petalCurl:0, openAmt:0.03, droopAmt:0, stemBend:6, stemHeight:1.02,
+    leafDroop:4, leafScale:0.88, sepalCover:0.95, stamenReveal:0, colorTemp:-0.3, hue:'storm', wiltAmt:0, growth:0.6 },
+  // 2 GROWING — bud elongates, begins to crack open, strong & upright
+  { petalReach:96, petalWidth:42, petalCurl:0.15, openAmt:0.22, droopAmt:0, stemBend:1, stemHeight:1.18,
+    leafDroop:-6, leafScale:1.12, sepalCover:0.55, stamenReveal:0.05, colorTemp:0.4, hue:'green', wiltAmt:0, growth:0.85 },
+  // 3 WILTING — half open but drooping, browning, petals sagging/falling
+  { petalReach:88, petalWidth:40, petalCurl:0.05, openAmt:0.30, droopAmt:0.65, stemBend:14, stemHeight:1.1,
+    leafDroop:22, leafScale:1.0, sepalCover:0.4, stamenReveal:0.08, colorTemp:-0.5, hue:'dusk', wiltAmt:0.7, growth:0.85 },
+  // 4 RAIN 2 — recovering, droop easing, petals regaining turgor
+  { petalReach:108, petalWidth:46, petalCurl:0.25, openAmt:0.5, droopAmt:0.2, stemBend:5, stemHeight:1.2,
+    leafDroop:6, leafScale:1.1, sepalCover:0.25, stamenReveal:0.2, colorTemp:-0.1, hue:'rain2', wiltAmt:0.15, growth:1.0 },
+  // 5 BLOOM — fully open, radiant
+  { petalReach:150, petalWidth:62, petalCurl:0.95, openAmt:1.0, droopAmt:0, stemBend:0, stemHeight:1.3,
+    leafDroop:-10, leafScale:1.22, sepalCover:0, stamenReveal:1.0, colorTemp:1.0, hue:'bloom', wiltAmt:0, growth:1.0 },
+];
+
+function getStageBlend(progress){
+  const i0 = clamp(Math.floor(progress), 0, STAGES.length-1);
+  const i1 = clamp(i0+1, 0, STAGES.length-1);
+  let t = smooth(clamp(progress - i0, 0, 1));
+  const A = STAGES[i0], B = STAGES[i1];
+  const out = {};
+  for(const k in A){
+    if(typeof A[k] === 'number') out[k] = lerp(A[k], B[k], t);
+  }
+  out.hueFrom = A.hue; out.hueTo = B.hue; out.hueT = t;
+  return out;
+}
+
+/* ------------------------------------------------------------
+   COLOR / SKY GRADING per hue keyframe
+------------------------------------------------------------- */
+const SKIES = {
+  night:  ['#222b38', '#0b0f15'],
+  storm:  ['#3a4654', '#10151c'],
+  green:  ['#7fa37a', '#1c2b1a'],
+  dusk:   ['#4a3a4d', '#100c12'],
+  rain2:  ['#5e7a8c', '#10181d'],
+  bloom:  ['#fbe3b8', '#7a5a3a'],
+};
+const skyGradEl = document.getElementById('skyGradient');
+
+function hexToRgb(h){
+  h = h.replace('#','');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function rgbToCss([r,g,b]){ return `rgb(${r|0},${g|0},${b|0})`; }
+function mixRgb(a,b,t){ return [lerp(a[0],b[0],t), lerp(a[1],b[1],t), lerp(a[2],b[2],t)]; }
+
+function applySky(hueFrom, hueTo, t){
+  const A = SKIES[hueFrom], B = SKIES[hueTo];
+  const top = mixRgb(hexToRgb(A[0]), hexToRgb(B[0]), t);
+  const bot = mixRgb(hexToRgb(A[1]), hexToRgb(B[1]), t);
+  skyGradEl.style.background = `linear-gradient(180deg, ${rgbToCss(top)} 0%, ${rgbToCss(bot)} 100%)`;
+}
+
+/* ------------------------------------------------------------
+   MAIN RENDER — applies blended stage to all flower parts
+------------------------------------------------------------- */
+let windPhase = 0;
+let dropletsOnFlower = [];
+
+function renderFlower(progress, time){
+  const s = getStageBlend(progress);
+  applySky(s.hueFrom, s.hueTo, s.hueT);
+
+  windPhase += 0.012 + s.growth*0.004;
+  const gust = Math.sin(time*0.0006) * 0.5 + Math.sin(time*0.0013+1.2)*0.5;
+  const windAmt = (4 + s.growth*3) * gust;
+
+  // ---- Stem ----
+  const bend = s.stemBend + windAmt*0.6;
+  const topY = STEM_TOP_Y - (s.stemHeight-1)*140;
+  const ctrl1X = STEM_BASE_X + bend*0.4;
+  const ctrl2X = STEM_BASE_X + bend;
+  stemPath.setAttribute('d',
+    `M ${STEM_BASE_X} ${STEM_BOT_Y} C ${ctrl1X} ${lerp(STEM_BOT_Y,topY,0.45)} ${ctrl2X} ${lerp(STEM_BOT_Y,topY,0.8)} ${STEM_BASE_X+bend} ${topY}`
+  );
+
+  const flowerBaseX = STEM_BASE_X + bend;
+  const flowerBaseY = topY;
+
+  // ---- Leaves ----
+  leaves.forEach((leaf, idx) => {
+    if(leaf.bg){
+      const sway = Math.sin(time*0.0007 + leaf.phase)*6*leaf.sway;
+      leaf.el.setAttribute('transform', `translate(${sway},0)`);
+      return;
+    }
+    const droop = (leaf.baseDroop + s.leafDroop + windAmt*0.4*leaf.side) ;
+    const len = leaf.len * s.leafScale;
+    const sx = flowerBaseX, sy = leaf.y - (1-s.stemHeight)*0; // attach near stem
+    const tipX = leaf.side * len * Math.cos(droop*Math.PI/180);
+    const tipY = -len * Math.sin((90-droop)*Math.PI/180);
+    const midX = leaf.side * len*0.55;
+    const midY = -len*0.25;
+    const w = 22*s.leafScale;
+    const d = `M 0,0 Q ${leaf.side*8},${-len*0.15} ${midX},${midY}
+               C ${midX+leaf.side*w*0.3},${midY-w*0.4} ${tipX*0.7+leaf.side*4},${tipY+len*0.18} ${tipX},${tipY}
+               C ${tipX*0.7-leaf.side*4},${tipY+len*0.22} ${midX-leaf.side*w*0.5},${midY+w*0.3} 0,0 Z`;
+    leaf.path.setAttribute('d', d);
+    leaf.path.setAttribute('transform', `translate(${STEM_BASE_X + bend*(leaf.y/STEM_BOT_Y)}, ${leaf.y})`);
+    leaf.vein.setAttribute('d', `M 0,0 Q ${midX*0.9},${midY} ${tipX*0.95},${tipY*0.95}`);
+    leaf.vein.setAttribute('transform', leaf.path.getAttribute('transform'));
+  });
+
+  // ---- Sepals (calyx covering bud) ----
+  sepalNodes.forEach(sp => {
+    const cover = s.sepalCover;
+    const len = 70 + cover*30;
+    const spread = (1-cover)*40;
+    const rad = sp.angle*Math.PI/180;
+    const dx = Math.sin(rad)*spread;
+    const path = `M 0,0 C ${-10-dx*0.3},${-len*0.4} ${-6+dx},${-len*0.85} 0,${-len}
+                  C ${6+dx},${-len*0.85} ${10-dx*0.3},${-len*0.4} 0,0 Z`;
+    sp.p.setAttribute('d', path);
+    sp.p.setAttribute('transform', `translate(${flowerBaseX},${flowerBaseY}) rotate(${sp.angle*0.15}) scale(${0.4+cover*0.6})`);
+    sp.p.setAttribute('opacity', 0.25 + cover*0.7);
+  });
+
+  // ---- Petals ----
+  const wiltDroopJitter = s.wiltAmt;
+  petalNodes.forEach(p => {
+    const openness = s.openAmt;
+    const angleClosed = (p.outer? p.angleOpen*0.18 : p.angleOpen*0.10) + p.angleClosedOffset;
+    const angle = lerp(angleClosed, p.angleOpen, smooth(openness));
+    // recurve tip rotation extra at full bloom for that classic lily flare
+    const flare = s.petalCurl * 35 * (p.outer?1:0.7);
+
+    const reach = s.petalReach * (p.outer? 1 : 0.84);
+    const width = s.petalWidth * (p.outer? 1: 0.82);
+    const curl = s.petalCurl * 26;
+
+    // wilt: per-petal random extra droop + brown tint + slight inward curl collapse
+    const wiltIndiv = wiltDroopJitter * (0.55+p.wiltSeed*0.9);
+    const sagDeg = wiltIndiv * 95; // how far the petal tip folds downward, in its own local frame
+
+    const localPath = buildPetalPath(reach, width, curl, 0);
+    p.body.setAttribute('d', localPath);
+    p.shadow.setAttribute('d', localPath);
+    p.shadow.setAttribute('transform', `translate(2,4)`);
+    p.rib.setAttribute('d', buildRibPath(reach, curl));
+
+    const windSway = Math.sin(time*0.0009 + p.index*1.1)* (2 + windAmt*0.5) * (1-openness*0.5);
+    const outwardSign = Math.sin(p.angleOpen*Math.PI/180) >= 0 ? 1 : -1;
+    const totalAngle = angle + flare*outwardSign*(p.outer?1:0.6) + windSway;
+
+    // group transform: position at flower base, rotate around vertical axis (angle),
+    // then a second rotation folds the petal tip downward (sag) for the wilt stage
+    const bloomLift = s.openAmt*10;
+    const headDrop = wiltDroopJitter*26; // whole flower head nods down a bit too
+    g_setTransform(p.g, flowerBaseX, flowerBaseY - bloomLift + headDrop, totalAngle, sagDeg, p.outer);
+
+    // brown wilt tint — stronger, concentrated toward tip
+    p.blush.setAttribute('d', localPath);
+    p.blush.setAttribute('opacity', clamp(wiltIndiv*1.15,0,0.85));
+    p.blush.setAttribute('fill', '#6b4226');
+
+    // golden glow tint at full bloom near throat
+    p.speckGroup.setAttribute('opacity', clamp((s.openAmt-0.6)*2,0,1)*0.8);
+  });
+
+  // ---- Stamens (revealed when open) ----
+  gStamen.setAttribute('opacity', clamp(s.stamenReveal,0,1));
+  stamenNodes.forEach(st => {
+    const len = 50 + s.openAmt*26;
+    // radiate outward in a star pattern around the throat, viewed mostly face-on
+    // with a slight forward lean (toward viewer) so they read as 3D, not flat
+    const spreadX = Math.sin(st.angle)*1.0;
+    const liftY  = -1 - Math.cos(st.angle)*0.18; // mostly upward, slight per-stamen variance
+    const baseX = spreadX*6;
+    const tipx = spreadX*30;
+    const tipy = liftY*len;
+    st.filament.setAttribute('d', `M ${baseX},-4 Q ${tipx*0.7},${tipy*0.55} ${tipx},${tipy}`);
+    st.anther.setAttribute('cx', tipx);
+    st.anther.setAttribute('cy', tipy);
+    const antherAngle = Math.atan2(tipy-(-4), tipx-baseX)*180/Math.PI + 90;
+    st.anther.setAttribute('transform', `rotate(${antherAngle} ${tipx} ${tipy})`);
+    st.g.setAttribute('transform', `translate(${flowerBaseX},${flowerBaseY - s.openAmt*10})`);
+  });
+  pistil.setAttribute('d', `M 0,-4 L 0,${-66-s.openAmt*16}`);
+  pistil.setAttribute('transform', `translate(${flowerBaseX},${flowerBaseY - s.openAmt*10})`);
+
+  // ---- Glow group: warm throat light, stronger at bloom ----
+  renderGlow(flowerBaseX, flowerBaseY, s.openAmt, s.colorTemp);
+
+  // ---- Fallen petals on ground (wilting stage) ----
+  renderFallenPetals(s.wiltAmt, flowerBaseX);
+
+  return { flowerBaseX, flowerBaseY, s };
+}
+
+function g_setTransform(g, x, y, angleDeg, sagDeg, outer){
+  // angle: position of petal around the flower's vertical axis (0 = pointing up).
+  // sag: an additional fold applied as if hinged partway up the petal — approximated
+  // by rotating around a pivot offset along the petal's own length, so the base
+  // stays anchored near the flower center while the tip swings down and out.
+  const rad = angleDeg*Math.PI/180;
+  const pivotDist = 18; // distance from flower center where the "hinge" sits
+  const px = Math.sin(rad)*pivotDist;
+  const py = -Math.cos(rad)*pivotDist;
+  g.setAttribute('transform',
+    `translate(${x},${y}) rotate(${angleDeg}) translate(0,${-pivotDist}) rotate(${sagDeg}) translate(0,${pivotDist})`
+  );
+}
+
+let glowEl = null;
+function renderGlow(x, y, openAmt, colorTemp){
+  if(!glowEl){
+    glowEl = el('ellipse', { rx:120, ry:90, fill:'url(#throatGlow)' }, gGlow);
+  }
+  glowEl.setAttribute('cx', x);
+  glowEl.setAttribute('cy', y+20);
+  glowEl.setAttribute('opacity', clamp(openAmt*1.3-0.15,0,1)*0.9);
+  const scale = 0.6+openAmt*0.8;
+  glowEl.setAttribute('rx', 90*scale);
+  glowEl.setAttribute('ry', 70*scale);
+}
+
+let fallenInit = false;
+let fallenPetalEls = [];
+function renderFallenPetals(wiltAmt, baseX){
+  if(!fallenInit){
+    const spread = [-38, -16, 4, 22, 42];
+    for(let i=0;i<5;i++){
+      const w = 22+Math.random()*6;
+      const len = 32+Math.random()*8;
+      // flattened top-down petal silhouette (perspective squashed)
+      const path = `M 0,0
+        C ${-w*0.5},${-len*0.15} ${-w*0.62},${-len*0.55} ${-w*0.18},${-len*0.82}
+        C ${-w*0.05},${-len*0.95} ${w*0.05},${-len*0.95} ${w*0.18},${-len*0.82}
+        C ${w*0.62},${-len*0.55} ${w*0.5},${-len*0.15} 0,0 Z`;
+      const wrap = el('g', {
+        opacity:0,
+        transform:`translate(${baseX + spread[i] + (Math.random()*8-4)}, ${752+Math.random()*6}) rotate(${(Math.random()*50-25)}) scale(0.6,0.34)`
+      }, gFallen);
+      el('path', { d:path, fill:'#0c1209', opacity:0.28, transform:'translate(2,4)' }, wrap);
+      const body = el('path', { d:path, fill:'url(#petalGradOuter)' }, wrap);
+      const tint = el('path', { d:path, fill:'#8a5a32', opacity:0.0 }, wrap);
+      fallenPetalEls.push({ wrap, tint, seed:i });
+    }
+    fallenInit = true;
+  }
+  fallenPetalEls.forEach((fp, i) => {
+    const appear = clamp((wiltAmt - i*0.1) * 2.6, 0, 1);
+    fp.wrap.setAttribute('opacity', appear*0.85);
+    fp.tint.setAttribute('opacity', appear*0.45);
+  });
+}
+
+/* ------------------------------------------------------------
+   DROPLETS on the flower (appear during rain chapters)
+------------------------------------------------------------- */
+let staticDroplets = [];
+function ensureDroplets(count){
+  while(staticDroplets.length < count){
+    const angle = Math.random()*Math.PI*2;
+    const r = 40+Math.random()*110;
+    const cx = 300 + Math.cos(angle)*r*0.6;
+    const cy = 380 + Math.sin(angle)*r*0.9;
+    const rad = 2.5+Math.random()*4;
+    const d = el('ellipse', {
+      cx, cy, rx:rad*0.7, ry:rad, fill:'rgba(255,255,255,0.55)',
+      opacity:0
+    }, gDroplet);
+    const highlight = el('circle', { cx:cx-rad*0.25, cy:cy-rad*0.3, r:rad*0.25, fill:'rgba(255,255,255,0.9)', opacity:0 }, gDroplet);
+    staticDroplets.push({ d, highlight, slideOffset: Math.random()*40, speed: 0.3+Math.random()*0.4 });
+  }
+}
+ensureDroplets(22);
+
+function renderDroplets(rainAmt, time){
+  staticDroplets.forEach((dr, i) => {
+    const visible = rainAmt > 0.05;
+    const op = visible ? clamp(rainAmt*1.4,0,1)*0.8 : 0;
+    dr.d.setAttribute('opacity', op);
+    dr.highlight.setAttribute('opacity', op*0.9);
+    if(visible){
+      const slide = (Math.sin(time*0.0003*dr.speed + i)*0.5+0.5) * dr.slideOffset * rainAmt;
+      const cy = parseFloat(dr.d.getAttribute('cy'));
+      dr.d.setAttribute('transform', `translate(0, ${slide*0.1})`);
+      dr.highlight.setAttribute('transform', `translate(0, ${slide*0.1})`);
+    }
+  });
+}
+
+/* ------------------------------------------------------------
+   CANVAS LAYER — rain, wind particles, dust, light shafts
+------------------------------------------------------------- */
+const canvas = document.getElementById('atmoCanvas');
+const ctx = canvas.getContext('2d');
+let W=0,H=0,DPR=1;
+function resizeCanvas(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// rain drop pool
+const MAX_RAIN = reduceMotion ? 0 : 260;
+const rainDrops = Array.from({length:MAX_RAIN}, () => ({
+  x:Math.random()*W, y:Math.random()*H, len:14+Math.random()*22,
+  speed:9+Math.random()*7, drift:1+Math.random()*1.5, alphaSeed:Math.random()
+}));
+
+// ambient floating particles (pollen / dust / light motes)
+const MAX_DUST = reduceMotion ? 0 : 46;
+const dust = Array.from({length:MAX_DUST}, () => ({
+  x:Math.random()*W, y:Math.random()*H, r:0.6+Math.random()*1.8,
+  vy:-0.15-Math.random()*0.25, vx:(Math.random()-0.5)*0.2, phase:Math.random()*Math.PI*2
+}));
+
+function drawRain(intensity, windDir){
+  if(intensity<=0.01) return;
+  ctx.save();
+  ctx.strokeStyle = `rgba(210,225,235,${0.35*intensity})`;
+  ctx.lineWidth = 1;
+  ctx.lineCap = 'round';
+  const n = Math.floor(MAX_RAIN*intensity);
+  for(let i=0;i<n;i++){
+    const d = rainDrops[i];
+    d.y += d.speed;
+    d.x += d.drift*windDir;
+    if(d.y > H+20){ d.y = -20; d.x = Math.random()*W; }
+    if(d.x>W+20) d.x = -20; if(d.x<-20) d.x = W+20;
+    ctx.globalAlpha = 0.4+0.5*Math.sin(d.alphaSeed*10+performance.now()*0.002);
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y);
+    ctx.lineTo(d.x - d.drift*windDir*2.2, d.y - d.len);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawMist(intensity, hueRgb){
+  if(intensity<=0.01) return;
+  ctx.save();
+  const grad = ctx.createLinearGradient(0,H*0.7,0,H);
+  grad.addColorStop(0, `rgba(${hueRgb[0]},${hueRgb[1]},${hueRgb[2]},0)`);
+  grad.addColorStop(1, `rgba(${hueRgb[0]},${hueRgb[1]},${hueRgb[2]},${0.18*intensity})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+
+function drawDust(amount, warm){
+  ctx.save();
+  for(let i=0;i<dust.length;i++){
+    const p = dust[i];
+    p.y += p.vy; p.x += p.vx + Math.sin(performance.now()*0.0006+p.phase)*0.15;
+    if(p.y< -10){ p.y = H+10; p.x = Math.random()*W; }
+    const tw = (Math.sin(performance.now()*0.002+p.phase)+1)*0.5;
+    ctx.globalAlpha = amount * (0.15+tw*0.35);
+    ctx.fillStyle = warm ? '#f7d9a0' : '#d8e6ee';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawLightShafts(amount){
+  if(amount<=0.02) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i=0;i<3;i++){
+    const cx = W*0.3 + i*W*0.22;
+    const grad = ctx.createLinearGradient(cx, 0, cx+60, H);
+    grad.addColorStop(0, `rgba(255,228,170,${0.10*amount})`);
+    grad.addColorStop(1, 'rgba(255,228,170,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(cx-40,0); ctx.lineTo(cx+40,0); ctx.lineTo(cx+140,H); ctx.lineTo(cx-140,H);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------
+   BUTTERFLIES (bloom chapter only) — DOM elements w/ flight path
+------------------------------------------------------------- */
+const butterflyLayer = document.getElementById('butterflyLayer');
+const BFLY_SVG = `<svg viewBox="0 0 32 24"><g><path d="M16 12 C10 1, -1 1, 1 9 C2 15, 9 17, 16 12Z" fill="#e8a87c" opacity="0.92"/><path d="M16 12 C10 1, -1 1, 1 9 C2 15, 9 17, 16 12Z" fill="none" stroke="#b8703f" stroke-width="0.6" opacity="0.5"/><path d="M16 12 C22 1, 33 1, 31 9 C30 15, 23 17, 16 12Z" fill="#e8a87c" opacity="0.92"/><path d="M16 12 C22 1, 33 1, 31 9 C30 15, 23 17, 16 12Z" fill="none" stroke="#b8703f" stroke-width="0.6" opacity="0.5"/></g><line x1="16" y1="7" x2="16" y2="18" stroke="#3a2a1a" stroke-width="1.3"/></svg>`;
+const butterflies = [];
+function spawnButterflies(n){
+  for(let i=0;i<n;i++){
+    const elDiv = document.createElement('div');
+    elDiv.className = 'butterfly';
+    elDiv.innerHTML = BFLY_SVG;
+    butterflyLayer.appendChild(elDiv);
+    butterflies.push({
+      el: elDiv,
+      t: Math.random()*Math.PI*2,
+      r: 150+Math.random()*90,
+      speed: 0.0005+Math.random()*0.00035,
+      cx: 0.5+(i%2===0? -0.32 : 0.32)+(Math.random()-0.5)*0.08,
+      cy: 0.36+(Math.random()-0.5)*0.22,
+      flap: Math.random()*10
+    });
+  }
+}
+spawnButterflies(reduceMotion?0:4);
+
+function renderButterflies(visibility, time){
+  butterflies.forEach(b => {
+    b.el.style.opacity = visibility>0.5 ? clamp((visibility-0.5)*2,0,1) : 0;
+    if(visibility<0.5) return;
+    const t = time*b.speed + b.t;
+    const x = (b.cx + Math.cos(t)*0.18*(b.r/120)) * W;
+    const y = (b.cy + Math.sin(t*1.8)*0.10*(b.r/120)) * H;
+    const wobble = Math.sin(time*0.02+b.flap)*8;
+    b.el.style.transform = `translate(${x}px, ${y+wobble}px) rotate(${Math.sin(t*2)*20}deg)`;
+  });
+}
+
+/* ------------------------------------------------------------
+   ATMOSPHERE PER CHAPTER — maps stage progress to rain/dust/light
+------------------------------------------------------------- */
+function getAtmosphere(progress){
+  // rain intensity peaks at chapters 1 and 4
+  const rain1 = clamp(1 - Math.abs(progress-1)*1.6, 0, 1);
+  const rain2 = clamp(1 - Math.abs(progress-4)*1.6, 0, 1);
+  const rain = Math.max(rain1, rain2*0.85);
+
+  const warmLight = clamp((progress-4.3)/1.2, 0, 1); // ramps up into bloom
+  const dustAmt = 0.3 + warmLight*0.7;
+  const mistAmt = clamp(1-Math.abs(progress-3)*1.2,0,1)*0.6; // dusk haze during wilt
+  const windDir = Math.sin(progress*1.7)*0.6;
+
+  return { rain, warmLight, dustAmt, mistAmt, windDir, butterflyVis: clamp((progress-4.6)*2.2,0,1) };
+}
+
+/* ------------------------------------------------------------
+   ANIMATION LOOP
+------------------------------------------------------------- */
+function animate(time){
+  scrollProgress = lerp(scrollProgress, targetProgress, reduceMotion?1:0.085);
+
+  ctx.clearRect(0,0,W,H);
+
+  const atmo = getAtmosphere(scrollProgress);
+  const { s } = renderFlower(scrollProgress, time);
+  renderDroplets(atmo.rain, time);
+
+  drawMist(atmo.mistAmt, [60,55,68]);
+  drawLightShafts(atmo.warmLight);
+  drawDust(atmo.dustAmt, atmo.warmLight>0.3);
+  drawRain(atmo.rain, atmo.windDir);
+  renderButterflies(atmo.butterflyVis, time);
+
+  requestAnimationFrame(animate);
+}
+
+/* ------------------------------------------------------------
+   CHAPTER TEXT REVEAL + DOTS + PROGRESS BAR
+------------------------------------------------------------- */
+const chapterInners = document.querySelectorAll('.chapter-inner');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) entry.target.classList.add('in-view');
+    else entry.target.classList.remove('in-view');
+  });
+}, { threshold:0.35 });
+chapterInners.forEach(c => io.observe(c));
+
+const dotButtons = document.querySelectorAll('#chapterDots button');
+function updateChrome(){
+  const fillPct = clamp(targetProgress / (chapters.length-1), 0, 1) * 100;
+  document.getElementById('progressFill').style.width = fillPct+'%';
+  dotButtons.forEach((b,i) => b.classList.toggle('active', i===activeChapter));
+}
+window.addEventListener('scroll', updateChrome, {passive:true});
+
+dotButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const idx = parseInt(btn.dataset.go,10);
+    chapters[idx].scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+});
+
+/* ------------------------------------------------------------
+   AMBIENT SOUND (rain / wind loop) — optional, user-initiated
+------------------------------------------------------------- */
+let audioCtx, rainGain, windGain, started=false;
+function initAudio(){
+  if(started) return;
+  started = true;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+
+  // simple noise-based rain texture
+  const bufferSize = audioCtx.sampleRate*2;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1)*0.4;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer; noise.loop = true;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass'; filter.frequency.value = 1800; filter.Q.value=0.6;
+
+  rainGain = audioCtx.createGain();
+  rainGain.gain.value = 0;
+
+  noise.connect(filter).connect(rainGain).connect(audioCtx.destination);
+  noise.start();
+
+  // soft wind drone
+  const osc = audioCtx.createOscillator();
+  osc.type='sine'; osc.frequency.value=80;
+  const oscFilter = audioCtx.createBiquadFilter();
+  oscFilter.type='lowpass'; oscFilter.frequency.value=200;
+  windGain = audioCtx.createGain(); windGain.gain.value=0;
+  osc.connect(oscFilter).connect(windGain).connect(audioCtx.destination);
+  osc.start();
+}
+
+const soundToggle = document.getElementById('soundToggle');
+const iconOff = document.getElementById('soundIconOff');
+const iconOn = document.getElementById('soundIconOn');
+let soundOn = false;
+soundToggle.addEventListener('click', () => {
+  initAudio();
+  soundOn = !soundOn;
+  iconOff.style.display = soundOn?'none':'block';
+  iconOn.style.display = soundOn?'block':'none';
+  if(!soundOn && audioCtx){
+    rainGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
+    windGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
+  }
+});
+
+function updateAudio(progress){
+  if(!soundOn || !audioCtx) return;
+  const atmo = getAtmosphere(progress);
+  rainGain.gain.setTargetAtTime(atmo.rain*0.045, audioCtx.currentTime, 0.4);
+  windGain.gain.setTargetAtTime(0.015+Math.abs(atmo.windDir)*0.01, audioCtx.currentTime, 0.6);
+}
+setInterval(() => updateAudio(scrollProgress), 200);
+
+/* ------------------------------------------------------------
+   INIT
+------------------------------------------------------------- */
+window.addEventListener('load', () => {
+  computeTargetProgress();
+  scrollProgress = targetProgress;
+  updateChrome();
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    document.getElementById('soundToggle').classList.add('visible');
+    document.getElementById('chapterDots').classList.add('visible');
+  }, 600);
+  requestAnimationFrame(animate);
+});
+
+// in case 'load' already fired
+if(document.readyState === 'complete'){
+  window.dispatchEvent(new Event('load'));
+}
+
+})();
+
+</script>
+</body>
+</html>
